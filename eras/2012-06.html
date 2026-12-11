@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>2B2T.NET — June 2012</title>
+  <link rel="icon" href="../assets/favicon.ico" />
+  <link rel="stylesheet" href="../css/2b2t-era.css" />
+</head>
+<body>
+
+  <div class="holder">
+    <div class="header">
+      <div class="logo">
+        <a href="#main">2BUILDERS2TOOLS</a>
+      </div>
+    </div>
+
+    <div class="navigation">
+      <a href="#main" data-slide="0" class="panel selected">HOME</a>
+      <span class="raquo">»</span>
+      <a href="#area2" data-slide="1" class="panel">MUMBLE VOICE SERVER</a>
+      <span class="raquo">»</span>
+      <a href="#area3" data-slide="2" class="panel">CUSTOM MOTDs</a>
+    </div>
+
+    <div class="container con1">
+      The server costs me $95 each month and has so far cost me alone a total of $2050.<br/>
+      The time for the server to pay itself back is now, and it now runs on donations.
+      <p>It needs at least $85 a month to continue running. If this won't be reached, I will have to fill up, but I can't do that for much longer.</p>
+      <div class="spacer4"></div>
+      $85 / $85 (+$10) of june goal reached! thanks a lot everyone!
+      <div class="spacer"></div>
+      <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank">
+        <input type="hidden" name="cmd" value="_s-xclick" />
+        <input type="hidden" name="hosted_button_id" value="KBRSBG6JU45QN" />
+        <input type="image" src="../assets/btn_donate_LG.gif" name="submit" alt="PayPal - The safer, easier way to pay online!" />
+      </form>
+    </div>
+
+    <div class="container con2">
+      <div id="wrapper">
+        <div id="mask">
+          <div id="main" class="item">
+            <div class="post-header">2builders2tools (2b2t.net)</div>
+            <div class="post-content">
+              2b2t.net is a minecraft server with a persistent world, vanilla gameplay, pvp enabled and no rules. the server has been online since december 2010. to connect, type 2b2t.net in your game and that's it.
+              <p>this webzone is a work in progress! (last updated 18th june)</p>
+            </div>
+            <div class="spacer2"></div>
+            <div class="post-header">donations! 23rd may 2012</div>
+            <div class="post-content">
+              <p>this server now requires donations more than ever to continue running. read the left panel!</p>
+              <p>it will still be paid by me, but I'm looking forward for its players to continue running it and keeping it alive as I don't have as much interest left in it anymore.</p>
+              it is possible to be rewarded for donations, check out the custom motds section.
+            </div>
+          </div>
+
+          <div id="area2" class="item">
+            <div class="post-header">there is a mumble! it should be used!</div>
+            <div class="post-content">
+              mumble is a program that allows you to connect to servers and talk with people using your microphone. 2b2t.net has a mumble server.
+              <p>the ip is 2b2t.net with the standard port 64738. you can create your own custom channels and use them for whatever you want, you can even make them passworded if you want.</p>
+              mumble can be downloaded from <a href="http://mumble.sourceforge.net/" target="_blank">mumble.sourceforge.net</a>
+            </div>
+          </div>
+
+          <div id="area3" class="item">
+            <div class="post-header">CUSTOM MOTDs</div>
+            <div class="post-content">
+              yes it is true, you can buy your own message of the day for both the server browser and in-game log on message that is displayed for everyone. there are no regulations or rules for a custom MOTD.
+              it is up to you to see if it fits for the server browser and for up to three lines in-game. note that the server browser allows for different lenghts for different fonts, and for in-game it will use the standard minecraft font for the three lines in-game. if you fail to meet the three line restriction you will be asked to shorten or change your message. other than that, absolutely everything is allowed in your message.
+              <p>how do you get a custom MOTD then? it's a very simple process. after donating a minimum of $5, send a mail to 2b2t.net@gmail.com and use the format BELOW. your messages will then be applied as soon as possible and will remain for 24 hours. if there is a custom MOTD before yours, you will be put in a queue.</p>
+              format to send a mail to 2b2t.net@gmail.com with:
+              <p>E-mail used on paypal:<br/>In game message:<br/>Server browser message:</p>
+              the custom MOTDs are completely anonymous, that means there's no way to prove it's yours. your custom MOTD will appear in yellow.
+            </div>
+          </div>
+
+          <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container con3">
+      <div class="twtr-widget twtr-widget-profile">
+        <div class="twtr-doc">
+          <div class="twtr-hd">
+            <h3>@2b2tnet</h3>
+          </div>
+          <div class="twtr-bd">
+            <div class="twtr-timeline">
+              <div class="twtr-tweet">2b2t.net - vanilla anarchy Minecraft server since Dec 2010.</div>
+              <div class="twtr-tweet">June donation goal reached ($85 + $10)! Thank you!</div>
+              <div class="twtr-tweet">Custom MOTDs available for $5+ donations.</div>
+            </div>
+          </div>
+          <div class="twtr-ft">
+            <div>
+              <a target="_blank" href="https://twitter.com"><img alt="Twitter" src="../assets/widget-logo.png" /></a>
+              <span><a target="_blank" class="twtr-join-conv" href="https://twitter.com/2b2tnet">Join the conversation</a></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      Site designed by <a href="http://reager.org/" target="_blank">Reager.org</a>
+    </div>
+
+    <div class="clear"></div>
+  </div>
+
+  <script>
+    const navLinks = document.querySelectorAll('.navigation .panel');
+    const mask = document.getElementById('mask');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        navLinks.forEach(l => l.classList.remove('selected'));
+        link.classList.add('selected');
+        const index = parseInt(link.dataset.slide, 10);
+        mask.style.transform = `translateX(-${index * 33.3333}%)`;
+      });
+    });
+  </script>
+</body>
+</html>

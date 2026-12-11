@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2b2t.io — July 2020 Archive</title>
+  <link rel="icon" href="../assets/favicon.ico" />
+  <style>
+    * {
+      text-align: center;
+      font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif;
+    }
+
+    #container {
+      position: fixed;
+      width: 100%;
+      height: calc(100% - 1em);
+      top: 0px;
+      left: 0px;
+      z-index: -999;
+    }
+
+    #btns {
+      position: fixed;
+      right: 0;
+      top: 0;
+      padding: 10px;
+      z-index: 998;
+    }
+
+    small,
+    h1 {
+      margin: 0;
+      padding: 0;
+      z-index: 999;
+    }
+
+    #info {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      font-size: 1em;
+      text-align: center;
+      width: 100%;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: black;
+      }
+      #info {
+        color: white;
+      }
+      a {
+        color: green;
+      }
+    }
+  </style>
+  <style id="dark-css-override" disabled>
+    button {
+      background-color: black;
+      color: white;
+    }
+
+    h1,
+    small,
+    #info {
+      color: #fff;
+    }
+
+    body {
+      background-color: #000;
+    }
+
+    a {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>2b2t.io</h1>
+  <small>loading archived data...</small>
+
+  <div id="info">
+    prio queue data sourced from <a href="https://2b2t.dev/" target="_blank">2b2t.dev</a> / <a href="https://2b2t.io/info.html" target="_blank">info</a>
+  </div>
+
+  <div id="btns">
+    <select id="rangeSelect">
+      <option value="1h">last hour</option>
+      <option value="24h" selected>24 hours</option>
+      <option value="7d">7 days</option>
+      <option value="30d">30 days</option>
+    </select>
+    <br />
+    <a href="#" id="themeChange">switch theme</a>
+  </div>
+
+  <div id="container"></div>
+
+  <script src="../js/highcharts.js"></script>
+  <script>
+    const DARK_THEME = {
+      "colors": ["#a6f0ff","#70d49e","#e898a5","#007faa","#f9db72","#f45b5b","#1e824c","#e7934c","#dadfe1","#a0618b"],
+      "chart": {"backgroundColor":"#1f1f20","plotBorderColor":"#606063"},
+      "title": {"style":{"color":"#F0F0F3"}},
+      "subtitle": {"style":{"color":"#F0F0F3"}},
+      "xAxis": {"gridLineColor":"#707073","labels":{"style":{"color":"#F0F0F3"}},"lineColor":"#707073","minorGridLineColor":"#505053","tickColor":"#707073","title":{"style":{"color":"#F0F0F3"}}},
+      "yAxis": {"gridLineColor":"#707073","labels":{"style":{"color":"#F0F0F3"}},"lineColor":"#707073","minorGridLineColor":"#505053","tickColor":"#707073","title":{"style":{"color":"#F0F0F3"}}},
+      "tooltip": {"backgroundColor":"rgba(0, 0, 0, 0.85)","style":{"color":"#F0F0F3"}},
+      "plotOptions": {"series":{"dataLabels":{"color":"#F0F0F3"},"marker":{"lineColor":"#333"}},"boxplot":{"fillColor":"#505053"},"candlestick":{"lineColor":"white"},"errorbar":{"color":"white"},"map":{"nullColor":"#353535"}},
+      "legend": {"backgroundColor":"transparent","itemStyle":{"color":"#F0F0F3"},"itemHoverStyle":{"color":"#FFF"},"itemHiddenStyle":{"color":"#606063"},"title":{"style":{"color":"#D0D0D0"}}},
+      "credits": {"style":{"color":"#F0F0F3"}},
+      "labels": {"style":{"color":"#707073"}},
+      "drilldown": {"activeAxisLabelStyle":{"color":"#F0F0F3"},"activeDataLabelStyle":{"color":"#F0F0F3"}},
+      "navigation": {"buttonOptions":{"symbolStroke":"#DDDDDD","theme":{"fill":"#505053"}}},
+      "rangeSelector": {"buttonTheme":{"fill":"#505053","stroke":"#000000","style":{"color":"#eee"},"states":{"hover":{"fill":"#707073","stroke":"#000000","style":{"color":"#F0F0F3"}},"select":{"fill":"#303030","stroke":"#101010","style":{"color":"#F0F0F3"}}}},"inputBoxBorderColor":"#505053","inputStyle":{"backgroundColor":"#333","color":"#F0F0F3"},"labelStyle":{"color":"#F0F0F3"}},
+      "navigator": {"handles":{"backgroundColor":"#666","borderColor":"#AAA"},"outlineColor":"#CCC","maskFill":"rgba(180,180,255,0.2)","series":{"color":"#7798BF","lineColor":"#A6C7ED"},"xAxis":{"gridLineColor":"#505053"}},
+      "scrollbar": {"barBackgroundColor":"#808083","barBorderColor":"#808083","buttonArrowColor":"#CCC","buttonBackgroundColor":"#606063","buttonBorderColor":"#606063","rifleColor":"#FFF","trackBackgroundColor":"#404043","trackBorderColor":"#404043"}
+    };
+
+    const LIGHT_THEME = {
+      colors: ["#7cb5ec", "#434348", "#90ed7d"],
+      chart: { backgroundColor: "#ffffff", plotBorderColor: "#cccccc" },
+      xAxis: { gridLineColor: "#e6e6e6", labels: { style: { color: "#666666" } }, lineColor: "#ccd6eb", tickColor: "#ccd6eb" },
+      yAxis: { gridLineColor: "#e6e6e6", labels: { style: { color: "#666666" } }, title: { style: { color: "#666666" } } },
+      tooltip: { backgroundColor: "rgba(247, 247, 247, 0.92)", style: { color: "#333333" } },
+      legend: { itemStyle: { color: "#333333" }, itemHoverStyle: { color: "#000000" } }
+    };
+
+    async function loadJsonSeries(path) {
+      try {
+        const res = await fetch(path);
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!Array.isArray(data)) return [];
+        return data
+          .sort((a, b) => a[0] - b[0])
+          .map(a => [a[0] * 1000, a[1]]);
+      } catch (e) {
+        console.error("Failed to load", path, e);
+        return [];
+      }
+    }
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let isDark = localStorage.getItem('prefersDark') !== null
+      ? Boolean(parseInt(localStorage.prefersDark, 10))
+      : prefersDark;
+
+    function applyTheme() {
+      document.getElementById('dark-css-override').disabled = !isDark;
+      document.body.style.backgroundColor = isDark ? '#000' : '#fff';
+      document.querySelector('h1').style.color = isDark ? '#fff' : '#000';
+      document.querySelector('small').style.color = isDark ? '#fff' : '#000';
+      document.getElementById('info').style.color = isDark ? '#fff' : '#000';
+    }
+
+    async function renderChart(range) {
+      applyTheme();
+      const num = range.replace(/\D/g, '');
+
+      const [queueData, pingData, prioData] = await Promise.all([
+        loadJsonSeries(`../data/queue${num}.json`),
+        loadJsonSeries(`../data/ping${num}.json`),
+        loadJsonSeries(`../data/prio${num}.json`)
+      ]);
+
+      if (queueData.length > 0) {
+        const lastPoint = queueData[queueData.length - 1];
+        document.querySelector('h1').textContent = `2b2t queue is ${lastPoint[1]} players long`;
+        document.querySelector('small').textContent = `archived snapshot: ${new Date(lastPoint[0]).toUTCString()}`;
+      } else {
+        document.querySelector('h1').textContent = `2b2t.io (${range})`;
+        document.querySelector('small').textContent = `no data loaded for data/queue${num}.json`;
+      }
+
+      Highcharts.setOptions({
+        time: { useUTC: false },
+        ...(isDark ? DARK_THEME : LIGHT_THEME)
+      });
+
+      Highcharts.chart('container', {
+        title: { text: '' },
+        yAxis: {
+          title: { text: 'Players in queue' },
+          type: 'spline',
+          connectNulls: false
+        },
+        legend: {
+          layout: 'vertical',
+          align: 'right',
+          verticalAlign: 'middle'
+        },
+        plotOptions: {
+          series: { label: { connectorAllowed: false } }
+        },
+        xAxis: {
+          type: 'datetime',
+          labels: {
+            formatter: function () {
+              return Highcharts.dateFormat(range === '7d' || range === '30d' ? '%e. %b' : '%H:%M:%S', this.value);
+            }
+          }
+        },
+        tooltip: {
+          formatter: function () {
+            return Highcharts.dateFormat('%e. %b @ %H:%M:%S', new Date(this.x)) + ' | ' + this.y + ' players';
+          }
+        },
+        series: [
+          {
+            name: 'Players in queue',
+            data: queueData
+          },
+          {
+            name: 'Total players online',
+            data: pingData
+          },
+          {
+            name: 'Players in priority queue',
+            data: prioData,
+            color: '#ff0000'
+          }
+        ],
+        responsive: {
+          rules: [{
+            condition: { maxWidth: 500 },
+            chartOptions: {
+              legend: {
+                layout: 'horizontal',
+                align: 'center',
+                verticalAlign: 'bottom'
+              }
+            }
+          }]
+        }
+      });
+    }
+
+    document.getElementById('rangeSelect').addEventListener('change', function () {
+      renderChart(this.value);
+    });
+
+    document.getElementById('themeChange').addEventListener('click', function (e) {
+      e.preventDefault();
+      isDark = !isDark;
+      localStorage.prefersDark = Number(isDark);
+      renderChart(document.getElementById('rangeSelect').value);
+    });
+
+    renderChart('24h');
+  </script>
+</body>
+</html>
